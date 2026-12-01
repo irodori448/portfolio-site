@@ -81,7 +81,10 @@ export async function submitContactForm(
   }
 
   try {
-    await resend.emails.send({
+    // Resend SDK does not throw on API errors — it returns { data, error }.
+    // Without checking `error`, a rejected send (unverified from-domain,
+    // invalid key, quota, etc.) would be reported to the visitor as success.
+    const { data, error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL || "irodori Webサイト <onboarding@resend.dev>",
       to: toEmail,
       replyTo: email,
@@ -96,6 +99,14 @@ export async function submitContactForm(
         .filter((line): line is string => line !== null)
         .join("\n"),
     });
+    if (error) {
+      console.error("[contact] resend rejected the email", error);
+      return {
+        status: "error",
+        message: "送信に失敗しました。時間をおいて再度お試しください。",
+      };
+    }
+    console.log("[contact] sent", { id: data?.id });
   } catch (err) {
     console.error("[contact] failed to send", err);
     return {
