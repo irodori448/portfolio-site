@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  // 外部IT担当サービスのLP（public/it-support/ の静的HTML）を、
+  // 拡張子なしの URL で配信する。
+  async rewrites() {
+    return [
+      { source: "/it-support", destination: "/it-support/index.html" },
+      { source: "/it-support/privacy", destination: "/it-support/privacy.html" },
+    ];
+  },
   images: {
     remotePatterns: [
       {
